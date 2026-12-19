@@ -144,4 +144,5 @@ with sync_playwright() as p:
     b.close()
 if srv: srv.terminate()
 res['errors'] = errs
+json.dump(res, open(out + '/result.json', 'w'), indent=1)
 print(json.dumps(res, indent=1, ensure_ascii=False))
