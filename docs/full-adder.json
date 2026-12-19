@@ -1,0 +1,161 @@
+{
+  "format": "gatecraft",
+  "version": 1,
+  "grid": {
+    "cell": 20,
+    "cols": 64,
+    "rows": 36
+  },
+  "nextId": 23,
+  "tick": 16,
+  "gates": [
+    {
+      "id": "g1",
+      "type": "SWITCH",
+      "x": 4,
+      "y": 6,
+      "label": "A",
+      "state": true
+    },
+    {
+      "id": "g2",
+      "type": "SWITCH",
+      "x": 4,
+      "y": 12,
+      "label": "B",
+      "state": true
+    },
+    {
+      "id": "g3",
+      "type": "SWITCH",
+      "x": 4,
+      "y": 22,
+      "label": "Cin",
+      "state": false
+    },
+    {
+      "id": "g4",
+      "type": "XOR",
+      "x": 15,
+      "y": 6
+    },
+    {
+      "id": "g5",
+      "type": "XOR",
+      "x": 29,
+      "y": 8
+    },
+    {
+      "id": "g6",
+      "type": "AND",
+      "x": 29,
+      "y": 15
+    },
+    {
+      "id": "g7",
+      "type": "AND",
+      "x": 15,
+      "y": 20
+    },
+    {
+      "id": "g8",
+      "type": "OR",
+      "x": 42,
+      "y": 17
+    },
+    {
+      "id": "g9",
+      "type": "LED",
+      "x": 54,
+      "y": 9,
+      "label": "Sum"
+    },
+    {
+      "id": "g10",
+      "type": "LED",
+      "x": 54,
+      "y": 18,
+      "label": "Cout"
+    }
+  ],
+  "wires": [
+    {
+      "id": "w11",
+      "from": "g1",
+      "to": "g4",
+      "pin": 0
+    },
+    {
+      "id": "w12",
+      "from": "g2",
+      "to": "g4",
+      "pin": 1
+    },
+    {
+      "id": "w13",
+      "from": "g4",
+      "to": "g5",
+      "pin": 0
+    },
+    {
+      "id": "w14",
+      "from": "g3",
+      "to": "g5",
+      "pin": 1
+    },
+    {
+      "id": "w15",
+      "from": "g4",
+      "to": "g6",
+      "pin": 0
+    },
+    {
+      "id": "w16",
+      "from": "g3",
+      "to": "g6",
+      "pin": 1
+    },
+    {
+      "id": "w17",
+      "from": "g1",
+      "to": "g7",
+      "pin": 0
+    },
+    {
+      "id": "w18",
+      "from": "g2",
+      "to": "g7",
+      "pin": 1
+    },
+    {
+      "id": "w19",
+      "from": "g6",
+      "to": "g8",
+      "pin": 0
+    },
+    {
+      "id": "w20",
+      "from": "g7",
+      "to": "g8",
+      "pin": 1
+    },
+    {
+      "id": "w21",
+      "from": "g5",
+      "to": "g9",
+      "pin": 0
+    },
+    {
+      "id": "w22",
+      "from": "g8",
+      "to": "g10",
+      "pin": 0
+    }
+  ],
+  "values": {
+    "g1": 1,
+    "g2": 1,
+    "g7": 1,
+    "g8": 1
+  }
+}

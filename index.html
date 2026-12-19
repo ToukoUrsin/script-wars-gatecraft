@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GateCraft — digital logic simulator</title>
+<meta name="description" content="Place and wire logic gates on a grid, run a double-buffered tick simulation that handles feedback loops like an SR latch, save and load circuits as JSON. Vanilla JavaScript + SVG.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f1115'/%3E%3Cpath d='M8 8h8a8 8 0 0 1 0 16H8z' fill='none' stroke='%2334d399' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M8 8h8a8 8 0 0 1 0 16H8z"/></svg>
+    <h1>GateCraft</h1>
+    <span class="sub">logic simulator</span>
+  </div>
+  <div class="sim" role="group" aria-label="Simulation">
+    <button type="button" class="btn play" id="playBtn" title="Play / pause (Space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 5v14l12-7z"/></svg><span id="playLabel">Pause</span></button>
+    <button type="button" class="btn" id="stepBtn" title="Single step (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l9-7zM17 5h2v14h-2z"/></svg>Step</button>
+    <label class="speed" for="speed"><span>Speed</span><input type="range" id="speed" min="1" max="30" value="8"><output id="speedOut" for="speed">8 tick/s</output></label>
+    <span class="tick" title="Ticks simulated">tick <b id="tickOut">0</b></span>
+  </div>
+  <div class="files" role="group" aria-label="File">
+    <button type="button" class="btn" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" class="st"/></svg></button>
+    <button type="button" class="btn" id="redoBtn" title="Redo (Ctrl+Y)" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13" class="st"/></svg></button>
+    <button type="button" class="btn" id="exportBtn" title="Download the circuit as JSON">Export JSON</button>
+    <label class="btn" for="importFile" title="Load a circuit JSON file">Import JSON<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+    <button type="button" class="btn ghost" id="clearBtn" title="Remove everything (undoable)">Clear</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="palette" aria-label="Components">
+    <p class="ph">Components</p>
+    <p class="hint-sm">Click to add, or drag onto the board.</p>
+    <div class="parts" id="parts"></div>
+    <p class="ph">Presets</p>
+    <div class="presets" id="presets">
+      <button type="button" class="preset" data-preset="halfAdder">Half adder</button>
+      <button type="button" class="preset" data-preset="srLatch">SR latch (2 NOR)</button>
+      <button type="button" class="preset" data-preset="fullAdder">Full adder</button>
+      <button type="button" class="preset" data-preset="oscillator">Oscillator + clock</button>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="board-scroll" id="boardScroll">
+      <svg id="board" class="board" width="1280" height="720" viewBox="0 0 1280 720" role="application" aria-label="Circuit board" tabindex="0">
+        <defs>
+          <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.1" fill="#2a2f3a"/></pattern>
+          <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect class="bg" width="1280" height="720" fill="url(#dots)"/>
+        <g id="wires"></g>
+        <path id="rubber" class="rubber" d="" />
+        <g id="gates"></g>
+      </svg>
+    </div>
+    <div class="status">
+      <p id="statusText" aria-live="polite">Click an output pin (right side of a part), then an input pin, to connect them. Click a wire to delete it.</p>
+      <button type="button" class="btn danger" id="deleteBtn" hidden>Delete selected</button>
+    </div>
+    <section class="timing" aria-label="Timing diagram">
+      <div class="timing-head"><h2>Timing diagram</h2><span>inputs, clocks and LEDs over the last 64 ticks</span></div>
+      <canvas id="timing" height="120"></canvas>
+    </section>
+  </main>
+</div>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<script src="app.js" type="module"></script>
+</body>
+</html>
