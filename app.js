@@ -152,8 +152,8 @@ function restoreSnapshot(json) {
   drawTiming();
   autosave();
 }
-function undo() { if (!undoStack.length) return; redoStack.push(snapshot()); restoreSnapshot(undoStack.pop()); updateUndo(); status('Undone'); }
-function redo() { if (!redoStack.length) return; undoStack.push(snapshot()); restoreSnapshot(redoStack.pop()); updateUndo(); status('Redone'); }
+function undo() { if (!undoStack.length || drag) return; redoStack.push(snapshot()); restoreSnapshot(undoStack.pop()); updateUndo(); status('Undone'); }
+function redo() { if (!redoStack.length || drag) return; undoStack.push(snapshot()); restoreSnapshot(redoStack.pop()); updateUndo(); status('Redone'); }
 function updateUndo() { $('undoBtn').disabled = !undoStack.length; $('redoBtn').disabled = !redoStack.length; }
 let saveTimer = 0;
 function autosave() {
@@ -307,6 +307,7 @@ board.addEventListener('pointerdown', (e) => {
     return;
   }
   if (t.classList.contains('wire-hit')) {
+    if (pending) { cancelWiring(); status('Wire cancelled.'); return; }   // a click while wiring cancels; it never deletes
     wireDown = { id: t.parentNode.dataset.wire, x: e.clientX, y: e.clientY };
     return;
   }
@@ -335,6 +336,7 @@ board.addEventListener('pointermove', (e) => {
     if (under && under.classList.contains('pin-hit') && under.classList.contains('in')) under.classList.add('target');
   }
   if (drag) {
+    if (!circuit.gates.has(drag.id)) { drag = null; return; }       // the part vanished (undo during a drag)
     if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 4) return;
     drag.moved = true;
     const g = circuit.gates.get(drag.id);
@@ -515,7 +517,7 @@ function loop(t) {
 const tc = $('timing');
 const tctx = tc.getContext('2d');
 function drawTiming() {
-  const tracked = [...circuit.gates.values()].filter((g) => g.type === 'SWITCH' || g.type === 'CLOCK' || g.type === 'LED').sort((a, b) => a.y - b.y || a.x - b.x).slice(0, 8);
+  const tracked = [...circuit.gates.values()].filter((g) => g.type === 'SWITCH' || g.type === 'CLOCK' || g.type === 'LED').sort((a, b) => a.y - b.y || a.x - b.x);
   const rowH = 22, labelW = 64;
   const w = tc.clientWidth || 600, h = Math.max(1, tracked.length) * rowH + 12;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -615,8 +617,8 @@ function loadPreset(name, quiet) {
     const raw = localStorage.getItem(STORE);
     if (raw) { circuit = Circuit.fromJSON(JSON.parse(raw)); restored = true; }
   } catch { circuit = new Circuit(); }
-  if (restored && circuit.gates.size) { redrawAll(); record(); drawTiming(); }
-  else loadPreset('halfAdder', true);
+  if (restored) { redrawAll(); record(); drawTiming(); }           // a saved empty board stays empty
+  else loadPreset('halfAdder', true);                              // first visit: open on a working circuit
   updateUndo();
   togglePlay(); togglePlay();      // sync the play button with 'running'
   status(IDLE, true);

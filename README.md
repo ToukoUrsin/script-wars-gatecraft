@@ -15,10 +15,10 @@ Script Wars 2026, Task 05 (Difficult, 3 checkpoints). Vanilla HTML, CSS and Java
 ## How to use
 - **Add parts:** click a part in the left panel (it lands in the next free slot of a tidy grid) or drag it onto the board. Parts: Toggle input, LED output, AND, OR, NOT, XOR, NAND, NOR, Clock. Everything snaps to a 20 px grid on a fixed 64 × 36 board.
 - **Move:** drag a part (it will not drop on top of another part). **Toggle an input:** click it (or select it and press T).
-- **Wire:** click an output pin (right side of a part), then an input pin (left side). Dragging from output to input works too. Esc cancels. Wiring into an input that already has a wire replaces it.
+- **Wire:** click an output pin (right side of a part), then an input pin (left side). Dragging from output to input works too. Esc, or a click on empty board or on another wire, cancels. Wiring into an input that already has a wire replaces it.
 - **Delete:** click a wire to delete it (it turns red and dashed on hover). Select a part and press Delete, or right-click it, or use **Delete selected**: its wires go with it. **Ctrl+Z / Ctrl+Y** undo and redo every change to the circuit (adding, moving, wiring, deleting, clearing, loading); flipping a switch is an input, not an edit, so it is not an undo step.
 - **Simulate:** **Play/Pause** (Space), **Step** (S) one tick, **Speed** 1–30 ticks per second (remembered). Green = HIGH (1), grey = LOW (0) on wires, pins and LEDs.
-- **Files:** **Export JSON** downloads the circuit; **Import JSON** loads one (invalid files are rejected with a message and the board is left as it was). The board auto-saves to `localStorage`. **Presets:** Half adder, SR latch (2 NOR), Full adder, Oscillator + clock.
+- **Files:** **Export JSON** downloads the circuit; **Import JSON** loads one (invalid files are rejected with a message and the board is left as it was). The board auto-saves to `localStorage` (an emptied board stays empty after a reload; only a first visit opens on the half adder). **Presets:** Half adder, SR latch (2 NOR), Full adder, Oscillator + clock.
 
 ## Checkpoints and user stories
 **Checkpoint 1 — workspace & wiring**
@@ -35,6 +35,7 @@ Script Wars 2026, Task 05 (Difficult, 3 checkpoints). Vanilla HTML, CSS and Java
 **Checkpoint 3 — save, load & presets**
 - [x] Export / import as JSON files with a validated schema, auto-save to `localStorage`, and four one-click presets.
 - [x] Optional: Clock component, Undo/Redo (100 steps) and a live square-wave **timing diagram** of every input, clock and LED over the last 64 ticks.
+- [x] `index.html` and `style.css` pass the W3C Nu validator with 0 errors and 0 warnings (checked 19.12.2026).
 - [x] Zero console errors across wiring, moving, deleting, stepping, import (valid and invalid) and export.
 - [x] This README: tick loop, JSON schema, screenshots, live deploy.
 
@@ -58,7 +59,7 @@ stepSimulation() {
 - `values` (buffer A) holds every gate's committed output. A wire has no stored value: its value is `values.get(wire.from)`. `inputValue(gate, pin)` looks the wire up in `inputWire` (`"gateId:pin" → wireId`) and returns 0 for an unconnected input.
 - Every gate is evaluated **once per tick, from the previous tick's values**, and the results are committed together. Each gate is therefore exactly one tick of delay, nothing is ever called recursively, and the order the gates were placed in does not matter.
 - Toggle inputs are sources: clicking one changes its own output at once; the change then travels one gate per tick. A clock flips every 4 ticks.
-- The animation loop ([app.js](app.js#L501)) runs `stepSimulation` at the chosen ticks per second (at most 8 per frame, so a slow tab never freezes).
+- The animation loop ([app.js](app.js#L503)) runs `stepSimulation` at the chosen ticks per second (at most 8 per frame, so a slow tab never freezes).
 
 ## JSON schema (version 1)
 ```json
