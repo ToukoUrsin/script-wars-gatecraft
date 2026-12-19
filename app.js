@@ -293,6 +293,7 @@ board.addEventListener('pointerdown', (e) => {
   const p = toBoard(e);
   if (t.classList.contains('pin-hit') && t.classList.contains('out')) {          // start a wire
     e.preventDefault();
+    if (pending && pending.from !== part.dataset.id) status('That is another output: the wire now starts here. Finish on an input pin (left side).', true);
     pending = { from: part.dataset.id, byDrag: true, x: e.clientX, y: e.clientY };
     board.classList.add('wiring');
     rubber.setAttribute('d', wirePath(pinPos(circuit.gates.get(pending.from), 'out'), p));
@@ -392,7 +393,7 @@ function toggleSwitch(g) {
 
 // ---------- keyboard ----------
 document.addEventListener('keydown', (e) => {
-  if (e.target && (e.target.tagName === 'INPUT' && e.target.type !== 'range')) return;
+  if (e.target && e.target.tagName === 'INPUT') return;
   const mod = e.ctrlKey || e.metaKey;
   if (mod && (e.key === 'z' || e.key === 'Z') && !e.shiftKey) { e.preventDefault(); undo(); return; }
   if (mod && (e.key === 'y' || e.key === 'Y' || ((e.key === 'z' || e.key === 'Z') && e.shiftKey))) { e.preventDefault(); redo(); return; }

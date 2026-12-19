@@ -39,7 +39,7 @@ Script Wars 2026, Task 05 (Difficult, 3 checkpoints). Vanilla HTML, CSS and Java
 **Checkpoint 3 — save, load & presets**
 - [x] Export / import as JSON files with a validated schema, auto-save to `localStorage`, and four one-click presets.
 - [x] Optional: Clock component, Undo/Redo (100 steps) and a live square-wave **timing diagram** of every input, clock and LED over the last 64 ticks.
-- [x] `index.html` and `style.css` pass the W3C Nu validator with 0 errors and 0 warnings (checked 19.12.2026).
+- [x] `index.html` and `style.css` pass the W3C Nu validator with 0 errors and 0 warnings (checked 19.12.2026; reproduce with `curl -s -H "Content-Type: text/html; charset=utf-8" --data-binary @index.html "https://validator.w3.org/nu/?out=json"`, and the same with `text/css` for `style.css`: both return an empty `messages` list).
 - [x] Zero console errors across wiring, moving, deleting, stepping, import (valid and invalid) and export.
 - [x] This README: tick loop, JSON schema, screenshots, live deploy.
 
@@ -63,7 +63,7 @@ stepSimulation() {
 - `values` (buffer A) holds every gate's committed output. A wire has no stored value: its value is `values.get(wire.from)`. `inputValue(gate, pin)` looks the wire up in `inputWire` (`"gateId:pin" → wireId`) and returns 0 for an unconnected input.
 - Every gate is evaluated **once per tick, from the previous tick's values**, and the results are committed together. Each gate is therefore exactly one tick of delay, nothing is ever called recursively, and the order the gates were placed in does not matter.
 - Toggle inputs are sources: clicking one changes its own output at once; the change then travels one gate per tick. A clock flips every 4 ticks.
-- The animation loop ([app.js](app.js#L503)) runs `stepSimulation` at the chosen ticks per second (at most 8 per frame, so a slow tab never freezes).
+- The animation loop ([app.js](app.js#L504)) runs `stepSimulation` at the chosen ticks per second (at most 8 per frame, so a slow tab never freezes).
 
 ## JSON schema (version 1)
 ```json
@@ -102,6 +102,9 @@ Updating `values` in place inside the loop would make each result depend on **it
 Back in the UI it removes each returned wire's `<g>` from the SVG and from `wireEls`, removes the part's `<g>` from `gateEls`, cancels a wire that was being drawn from that gate, clears the selection, repaints and auto-saves. An undo snapshot is taken first. In the test a NOT gate with 3 wires was deleted: 0 dangling wires, the model and the SVG both had 1 wire left, and `inputWire` had 1 entry.
 
 Ids are `g<n>` and `w<n>` from one counter, `nextId`. On import, `fromJSON` sets `nextId = max(file.nextId, highest number found in any id + 1)` ([engine.js](engine.js#L177)), so even a hand-edited file without `nextId` cannot make a clash, and `newId` ([engine.js](engine.js#L46)) also skips any id that already exists. In the test the imported full adder used ids up to `w22`; the next part placed became `g23`, and all ids stayed unique.
+
+## Tests
+`tests/e2e.py` drives the app in headless Chromium and prints a JSON report (every user story above plus the console log). Development only, the page never loads it: `pip install playwright && playwright install chromium`, then `python3 tests/e2e.py . /tmp/out` (or add the live URL as a third argument).
 
 ## Limits
 - The SR latch's forbidden state is real: setting S and R to 1 together and then releasing both in the same tick makes the two NOR gates flip together forever, as an ideal latch with equal delays would. Release one first.
