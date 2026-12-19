@@ -2,6 +2,10 @@
 
 **Live:** https://toukoursin.github.io/script-wars-gatecraft/
 
+![SR latch: set, hold, reset, hold; then the NOT-loop oscillator and clock running, with the timing diagram.](docs/demo.gif)
+
+*SR latch: set, hold, reset, hold; then the NOT-loop oscillator and clock running, with the timing diagram. (recorded from the live site.)*
+
 Place logic gates on a fixed grid, wire outputs to inputs, and run a double-buffered tick simulation that handles feedback circuits (an SR latch, a NOT gate feeding itself) without recursion. Save and load circuits as JSON; the board auto-saves. Opens on a working half adder.
 
 Script Wars 2026, Task 05 (Difficult, 3 checkpoints). Vanilla HTML, CSS and JavaScript with SVG; no graph, canvas or UI library.
