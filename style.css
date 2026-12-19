@@ -50,7 +50,7 @@ h1 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
 .stage { min-width: 0; display: flex; flex-direction: column; padding: 14px; gap: 10px; }
 .board-scroll { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: #0d1016; }
 .part, .part-btn { touch-action: none; }
-.board { display: block; width: 100%; max-width: calc((100vh - 290px) * 1.7778); margin: 0 auto; min-width: 760px; height: auto; touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; }
+.board { display: block; width: 100%; max-width: calc((100vh - 200px) * 1.7778); margin: 0 auto; min-width: 760px; height: auto; touch-action: pan-x pan-y; user-select: none; -webkit-user-select: none; }
 .board.wiring { cursor: crosshair; }
 
 /* parts */
@@ -114,6 +114,7 @@ h1 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
   .speed input { width: 80px; }
 }
 @media (max-width: 520px) {
+  .toast { top: auto; bottom: 16px; transform: translate(-50%, 10px); }
   .bar { padding: 10px; }
   .sub { display: none; }
   .stage { padding: 10px; }

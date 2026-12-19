@@ -206,22 +206,22 @@ function clampPos(type, x, y) {
   const d = TYPES[type];
   return { x: Math.max(0, Math.min(BOARD.cols - d.w / CELL, x)), y: Math.max(0, Math.min(BOARD.rows - d.h / CELL, y)) };
 }
-// New parts go to the first free slot of a tidy grid (columns 6 cells apart, rows 4 apart), in reading order,
-// starting from the part of the board you can see, so clicked-in parts line up instead of piling up.
+// New parts go into columns by role, like a schematic read left to right: inputs on the left, gates in the
+// middle, LEDs on the right. Within its column a part takes the first free row, so wires mostly run forwards
+// between columns instead of through other parts.
+const COLUMNS = { SWITCH: [4], CLOCK: [4], AND: [16, 28], OR: [16, 28], XOR: [16, 28], NAND: [16, 28], NOR: [16, 28], NOT: [16, 28], LED: [42, 52] };
 function freeSpot(type) {
-  const sc = $('boardScroll');
-  const scale = board.getBoundingClientRect().width / (BOARD.cols * CELL) || 1;
-  const x0 = Math.max(2, Math.floor(sc.scrollLeft / scale / CELL) + 2);
-  const y0 = Math.max(2, Math.floor(sc.scrollTop / scale / CELL) + 2);
-  for (let pass = 0; pass < 2; pass++) {
-    for (let y = pass ? 2 : y0; y < BOARD.rows - 2; y += 4) {
-      for (let x = pass ? 2 : x0; x < BOARD.cols - 3; x += 6) {
-        const p = clampPos(type, x, y);
-        if (!overlaps(type, p.x, p.y)) return p;
-      }
+  for (const x of COLUMNS[type] || [16]) {
+    for (let y = 3; y < BOARD.rows - 2; y += 5) {
+      const p = clampPos(type, x, y);
+      if (!overlaps(type, p.x, p.y)) return p;
     }
   }
-  return clampPos(type, x0, y0);
+  for (let y = 2; y < BOARD.rows - 2; y += 3) for (let x = 2; x < BOARD.cols - 3; x += 5) {   // every column full: any free spot
+    const p = clampPos(type, x, y);
+    if (!overlaps(type, p.x, p.y)) return p;
+  }
+  return clampPos(type, 2, 2);
 }
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ';
 function autoLabel(type) {

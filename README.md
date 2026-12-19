@@ -17,7 +17,7 @@ Script Wars 2026, Task 05 (Difficult, 3 checkpoints). Vanilla HTML, CSS and Java
 | ![half adder](docs/half-adder.png) | ![oscillator](docs/oscillator.png) | ![full adder](docs/full-adder.png) | ![phone](docs/mobile.png) |
 
 ## How to use
-- **Add parts:** click a part in the left panel (it lands in the next free slot of a tidy grid) or drag it onto the board. Parts: Toggle input, LED output, AND, OR, NOT, XOR, NAND, NOR, Clock. Everything snaps to a 20 px grid on a fixed 64 × 36 board.
+- **Add parts:** click a part in the left panel (it lands in its column, inputs left, gates middle, LEDs right, so wires run forwards) or drag it onto the board. Parts: Toggle input, LED output, AND, OR, NOT, XOR, NAND, NOR, Clock. Everything snaps to a 20 px grid on a fixed 64 × 36 board.
 - **Move:** drag a part (it will not drop on top of another part). **Toggle an input:** click it (or select it and press T).
 - **Wire:** click an output pin (right side of a part), then an input pin (left side). Dragging from output to input works too. Esc, or a click on empty board or on another wire, cancels. Wiring into an input that already has a wire replaces it.
 - **Delete:** click a wire to delete it (it turns red and dashed on hover). Select a part and press Delete, or right-click it, or use **Delete selected**: its wires go with it. **Ctrl+Z / Ctrl+Y** undo and redo every change to the circuit (adding, moving, wiring, deleting, clearing, loading); flipping a switch is an input, not an edit, so it is not an undo step.
