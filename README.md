@@ -29,7 +29,7 @@ Script Wars 2026, Task 05 (Difficult, 3 checkpoints). Vanilla HTML, CSS and Java
 
 **Checkpoint 2 — feedback-safe tick engine**
 - [x] Double-buffered tick loop with Play, Pause, Single-Step and tick speed.
-- [x] SR latch from 2 NOR gates: set, hold, reset, hold all work; the NOT-loop oscillator flips every tick; ran thousands of ticks at 30/s with no stack growth.
+- [x] SR latch from 2 NOR gates: set, hold, reset, hold all work; the NOT-loop oscillator flips every tick; runs continuously at 30 ticks/s with no recursion anywhere.
 - [x] Deleting a part removes all of its wires (model, input index and SVG), so nothing dangles.
 
 **Checkpoint 3 — save, load & presets**
