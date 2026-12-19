@@ -206,18 +206,22 @@ function clampPos(type, x, y) {
   const d = TYPES[type];
   return { x: Math.max(0, Math.min(BOARD.cols - d.w / CELL, x)), y: Math.max(0, Math.min(BOARD.rows - d.h / CELL, y)) };
 }
+// New parts go to the first free slot of a tidy grid (columns 6 cells apart, rows 4 apart), in reading order,
+// starting from the part of the board you can see, so clicked-in parts line up instead of piling up.
 function freeSpot(type) {
   const sc = $('boardScroll');
   const scale = board.getBoundingClientRect().width / (BOARD.cols * CELL) || 1;
-  const cx = Math.round((sc.scrollLeft + sc.clientWidth / 2) / scale / CELL), cy = Math.round((sc.scrollTop + Math.min(sc.clientHeight, board.getBoundingClientRect().height) / 2) / scale / CELL);
-  for (let r = 0; r < 40; r++) {
-    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
-      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-      const p = clampPos(type, cx + dx * 2 - 2, cy + dy * 2 - 1);
-      if (!overlaps(type, p.x, p.y)) return p;
+  const x0 = Math.max(2, Math.floor(sc.scrollLeft / scale / CELL) + 2);
+  const y0 = Math.max(2, Math.floor(sc.scrollTop / scale / CELL) + 2);
+  for (let pass = 0; pass < 2; pass++) {
+    for (let y = pass ? 2 : y0; y < BOARD.rows - 2; y += 4) {
+      for (let x = pass ? 2 : x0; x < BOARD.cols - 3; x += 6) {
+        const p = clampPos(type, x, y);
+        if (!overlaps(type, p.x, p.y)) return p;
+      }
     }
   }
-  return clampPos(type, cx, cy);
+  return clampPos(type, x0, y0);
 }
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ';
 function autoLabel(type) {
@@ -335,7 +339,7 @@ board.addEventListener('pointermove', (e) => {
     drag.moved = true;
     const g = circuit.gates.get(drag.id);
     const pos = clampPos(g.type, Math.round((p.x - drag.dx) / CELL), Math.round((p.y - drag.dy) / CELL));
-    if (pos.x !== g.x || pos.y !== g.y) {
+    if ((pos.x !== g.x || pos.y !== g.y) && !overlaps(g.type, pos.x, pos.y, g.id)) {   // parts never stack on each other
       g.x = pos.x; g.y = pos.y;
       gateEls.get(g.id).setAttribute('transform', 'translate(' + g.x * CELL + ' ' + g.y * CELL + ')');
       for (const w of circuit.wires.values()) if (w.from === g.id || w.to === g.id) routeWire(w);
@@ -449,6 +453,7 @@ partsBox.addEventListener('pointerup', (e) => {
       addPart(pd.type, { x: Math.round((p.x - d.w / 2) / CELL), y: Math.round((p.y - d.h / 2) / CELL) });
     }
   } else addPart(pd.type);
+  if (document.activeElement && document.activeElement.classList.contains('part-btn')) document.activeElement.blur();   // so Space goes back to Play/Pause
 });
 partsBox.addEventListener('pointercancel', () => { if (paletteDrag && paletteDrag.ghost) paletteDrag.ghost.remove(); paletteDrag = null; });
 partsBox.addEventListener('click', (e) => { if (e.detail === 0) { const b = e.target.closest('.part-btn'); if (b) addPart(b.dataset.type); } });  // keyboard Enter/Space
@@ -484,7 +489,13 @@ function togglePlay() {
 }
 $('playBtn').addEventListener('click', togglePlay);
 $('stepBtn').addEventListener('click', singleStep);
-$('speed').addEventListener('input', () => { tps = Number($('speed').value); $('speedOut').textContent = tps + ' tick/s'; });
+function setSpeed(v) {
+  tps = Math.max(1, Math.min(30, Number(v) || 8));
+  $('speed').value = String(tps);
+  $('speedOut').textContent = tps + ' tick/s';
+}
+$('speed').addEventListener('input', () => { setSpeed($('speed').value); try { localStorage.setItem('gatecraft.speed', String(tps)); } catch { /* ignore */ } });
+try { setSpeed(localStorage.getItem('gatecraft.speed') || 8); } catch { setSpeed(8); }
 
 let acc = 0, lastT = performance.now();
 function loop(t) {
@@ -582,7 +593,7 @@ $('clearBtn').addEventListener('click', () => {
   autosave();
   toast('Board cleared. Ctrl+Z brings it back.');
 });
-document.querySelectorAll('.preset').forEach((b) => b.addEventListener('click', () => loadPreset(b.dataset.preset)));
+document.querySelectorAll('.preset').forEach((b) => b.addEventListener('click', (e) => { loadPreset(b.dataset.preset); if (e.detail > 0) b.blur(); }));
 function loadPreset(name, quiet) {
   if (!quiet) remember();
   circuit = Circuit.fromJSON(JSON.parse(JSON.stringify(PRESETS[name])));

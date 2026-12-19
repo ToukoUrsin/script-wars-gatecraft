@@ -49,7 +49,7 @@ h1 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
 
 .stage { min-width: 0; display: flex; flex-direction: column; padding: 14px; gap: 10px; }
 .board-scroll { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: #0d1016; }
-.board { display: block; width: 100%; max-width: calc((100vh - 250px) * 1.7778); margin: 0 auto; min-width: 900px; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.board { display: block; width: 100%; max-width: calc((100vh - 290px) * 1.7778); margin: 0 auto; min-width: 760px; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
 .board.wiring { cursor: crosshair; }
 
 /* parts */
