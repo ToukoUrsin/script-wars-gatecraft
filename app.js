@@ -231,9 +231,20 @@ function autoLabel(type) {
   if (type === 'CLOCK') { for (let i = 1; i < 99; i++) { const n = i === 1 ? 'CLK' : 'CLK' + i; if (!used.has(n)) return n; } }
   return '';
 }
+// Nearest free spot to a wanted position (used when a part is dropped on top of another one).
+function nearestFree(type, want) {
+  for (let r = 0; r < 40; r++) {
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      const p = clampPos(type, want.x + dx, want.y + dy);
+      if (!overlaps(type, p.x, p.y)) return p;
+    }
+  }
+  return freeSpot(type);
+}
 function addPart(type, pos) {
   remember();
-  const p = pos ? clampPos(type, pos.x, pos.y) : freeSpot(type);
+  const p = pos ? nearestFree(type, clampPos(type, pos.x, pos.y)) : freeSpot(type);
   const g = circuit.addGate(type, p.x, p.y, { label: autoLabel(type) });
   drawGate(g);
   paintValues();
